@@ -75,8 +75,10 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .stage[data-scene-theme="2"]    { background: #084C3E; }
 .stage[data-scene-theme="3"]    { background: #B83B1D; }
 .stage[data-scene-theme="4"]    { background: #0B5E9C; }
-.stage[data-scene-theme="5"]    { background: #0A1428; }
-.stage[data-scene-theme="6"]    { background: #0A3981; }
+.stage[data-scene-theme="5"]    { background: #6B1D36; }
+.stage[data-scene-theme="6"]    { background: #F5EFE2; color: var(--ink); }
+.stage[data-scene-theme="7"]    { background: #0A1428; }
+.stage[data-scene-theme="8"]    { background: #0A3981; }
 
 /* Subtle risograph paper grain */
 .print-grain {
@@ -100,7 +102,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .progress-bars {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 4px;
   margin-bottom: 12px;
 }
@@ -148,16 +150,19 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .icon-ctl svg { width: 15px; height: 15px; }
 
-/* Dark chrome variant on cream Scene 2 */
-.stage[data-scene-theme="1"] .pbar {
+/* Dark chrome variant on cream Scenes 2 & 7 */
+.stage[data-scene-theme="1"] .pbar,
+.stage[data-scene-theme="6"] .pbar {
   background: rgba(18, 24, 38, 0.16);
 }
 
-.stage[data-scene-theme="1"] .pbar > span {
+.stage[data-scene-theme="1"] .pbar > span,
+.stage[data-scene-theme="6"] .pbar > span {
   background: var(--cobalt);
 }
 
-.stage[data-scene-theme="1"] .icon-ctl {
+.stage[data-scene-theme="1"] .icon-ctl,
+.stage[data-scene-theme="6"] .icon-ctl {
   border-color: rgba(18, 24, 38, 0.2);
   background: rgba(255, 255, 255, 0.65);
   color: var(--ink);
@@ -621,6 +626,13 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   color: var(--cobalt);
 }
 
+.s4-saudade {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--ink-soft-light);
+}
+
 /* ======================================
    SCENE 5 — SCRAPBOOK POLAROIDS
    ====================================== */
@@ -778,7 +790,147 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 }
 
 /* ======================================
-   SCENE 6 — MEDALHÃO 3D (THREE.JS)
+   SCENE 6 — FAMÍLIA: ISA, FLÁVIA E FERNANDA
+   ====================================== */
+.fam-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fam-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8.8vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--white);
+}
+
+.fam-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: #FDE6B0;
+}
+
+.fam-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: rgba(255, 247, 240, 0.9);
+}
+
+.fam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fam-card {
+  padding: 6px 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 14px 28px -12px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.fam-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.fam-card span {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.fam-closing {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: #FDE6B0;
+  text-align: center;
+}
+
+/* ======================================
+   SCENE 7 — DEPOIMENTOS DO GRUPO LIP
+   ====================================== */
+.t-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.t-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8.5vw, 2.45rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.t-title em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--cobalt);
+}
+
+.quote-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(18, 24, 38, 0.16);
+}
+
+.quote-card {
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(18, 24, 38, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quote-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.quote-card cite {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cobalt);
+}
+
+.t-closing {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--ink-soft-light);
+}
+
+/* ======================================
+   SCENE 8 — MEDALHÃO 3D (THREE.JS)
    ===================================== */
 .gallery-guides {
   position: absolute;

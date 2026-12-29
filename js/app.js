@@ -8,8 +8,8 @@
     window.lucide.createIcons();
   }
 
-  // Story configuration (duration in ms; null = stays paused until user clicks next)
-  const SCENE_DURATIONS = [5200, 5600, 6200, 6600, 8200, null, null];
+  // Story configuration (generous relaxed reading durations; null = manual advance)
+  const SCENE_DURATIONS = [8500, 11000, 13500, 15000, 14000, 15500, 18000, null, null];
   const TOTAL_SCENES = SCENE_DURATIONS.length;
   const BACKDROPS = {
     gate: '#071a3d',
@@ -18,8 +18,10 @@
     2: '#052f27',
     3: '#6f2210',
     4: '#073b61',
-    5: '#050b16',
-    6: '#071e46',
+    5: '#3d101f',
+    6: '#d8cdb8',
+    7: '#050b16',
+    8: '#071e46',
   };
 
   // Elements
@@ -111,12 +113,20 @@
         .from('#scene-4 .s5-item', { y: 18, opacity: 0, duration: 0.48, stagger: 0.09, ease: 'power3.out' })
         .from('#scene-4 .polaroid', { scale: 0.88, y: 24, opacity: 0, duration: 0.52, stagger: 0.09, ease: 'power3.out' }, 0.2);
     } else if (idx === 5) {
-      sceneTl = g.from('#scene-5 .s6-item', { y: 20, opacity: 0, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
-      if (typeof window.__spinTrophy === 'function') window.__spinTrophy();
-    } else if (idx === 6) {
       sceneTl = g.timeline()
-        .from('#scene-6 .share-card', { scale: 0.94, y: 24, opacity: 0, duration: 0.6, ease: 'power3.out' })
-        .from('#scene-6 .finale-actions', { y: 20, opacity: 0, duration: 0.48, ease: 'power3.out' }, '-=0.25');
+        .from('#scene-5 .f-item', { y: 18, opacity: 0, duration: 0.48, stagger: 0.1, ease: 'power3.out' })
+        .from('#scene-5 .fam-card', { scale: 0.92, y: 20, opacity: 0, duration: 0.48, stagger: 0.09, ease: 'power3.out' }, 0.2);
+    } else if (idx === 6) {
+      sceneTl = g.from('#scene-6 .t-item', {
+        y: 18, opacity: 0, duration: 0.5, stagger: 0.14, ease: 'power3.out',
+      });
+    } else if (idx === 7) {
+      sceneTl = g.from('#scene-7 .s6-item', { y: 20, opacity: 0, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
+      if (typeof window.__spinTrophy === 'function') window.__spinTrophy();
+    } else if (idx === 8) {
+      sceneTl = g.timeline()
+        .from('#scene-8 .share-card', { scale: 0.94, y: 24, opacity: 0, duration: 0.6, ease: 'power3.out' })
+        .from('#scene-8 .finale-actions', { y: 20, opacity: 0, duration: 0.48, ease: 'power3.out' }, '-=0.25');
       fireConfetti(true);
     }
   };
@@ -183,7 +193,7 @@
     updateBars(SCENE_DURATIONS[idx] ? 0 : 1);
 
     // Subtle chime scaled upward per chapter
-    const notes = [392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 783.99];
+    const notes = [392.0, 440.0, 493.88, 523.25, 587.33, 622.25, 659.25, 739.99, 783.99];
     playChime(notes[idx] || 523.25, 0.22, 0.04);
 
     animateSceneEnter(idx);
@@ -222,7 +232,7 @@
   // Desktop flanking arrows
   deskPrev?.addEventListener('click', () => goToScene(Math.max(0, current - 1)));
   deskNext?.addEventListener('click', () => goToScene(Math.min(TOTAL_SCENES - 1, current + 1)));
-  document.getElementById('btn-to-finale')?.addEventListener('click', () => goToScene(6));
+  document.getElementById('btn-to-finale')?.addEventListener('click', () => goToScene(8));
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
@@ -279,7 +289,7 @@
       const r = stage.getBoundingClientRect();
       const relX = (e.clientX - r.left) / r.width;
       if (relX < 0.28) goToScene(Math.max(0, current - 1));
-      else if (current < 5) goToScene(Math.min(TOTAL_SCENES - 1, current + 1));
+      else if (current < 7) goToScene(Math.min(TOTAL_SCENES - 1, current + 1));
     }
   });
 
@@ -305,16 +315,33 @@
     isHoldPaused = false;
   };
 
+  const familyData = [
+    { src: './assets/familia-juntas.jpg', title: 'Pai presente', pos: '50% 30%' },
+    { src: './assets/familia-isa-filhas.jpg', title: 'Isa, Flávia e Fernanda', pos: '50% 35%' },
+    { src: './assets/familia-bahia.jpg', title: 'Amor em família', pos: '50% 25%' },
+    { src: './assets/familia-piscina.jpg', title: 'Carinho de pai', pos: '50% 28%' },
+  ];
+
+  const openPhotoModal = (item) => {
+    if (!item || !polModal) return;
+    if (polImg) { polImg.src = item.src; polImg.alt = item.title; polImg.style.objectPosition = item.pos; }
+    if (polTitle) polTitle.textContent = item.title;
+    polModal.hidden = false;
+    isHoldPaused = true;
+    playChime(659.25, 0.14, 0.035);
+  };
+
   document.querySelectorAll('.polaroid').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const item = polaroidData[Number(btn.dataset.pol)];
-      if (!item || !polModal) return;
-      if (polImg) { polImg.src = item.src; polImg.alt = item.title; polImg.style.objectPosition = item.pos; }
-      if (polTitle) polTitle.textContent = item.title;
-      polModal.hidden = false;
-      isHoldPaused = true;
-      playChime(659.25, 0.14, 0.035);
+      openPhotoModal(polaroidData[Number(btn.dataset.pol)]);
+    });
+  });
+
+  document.querySelectorAll('.fam-card').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPhotoModal(familyData[Number(btn.dataset.fam)]);
     });
   });
 

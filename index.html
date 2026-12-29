@@ -40,6 +40,8 @@
           <div class="pbar"><span data-pbar="4"></span></div>
           <div class="pbar"><span data-pbar="5"></span></div>
           <div class="pbar"><span data-pbar="6"></span></div>
+          <div class="pbar"><span data-pbar="7"></span></div>
+          <div class="pbar"><span data-pbar="8"></span></div>
         </div>
         <div class="chrome-row">
           <div class="chrome-controls no-tap-nav">
@@ -168,6 +170,7 @@
               <li class="c-item">Pneumática</li>
             </ul>
             <p class="s4-closing s4-item">Muita gente aqui aprendeu automação com você.</p>
+            <p class="s4-saudade s4-item">Na unidade da Orlando Gomes, no SENAI CIMATEC, a turma sente sua falta desde que você foi para o CIMATEC Park, em Camaçari.</p>
           </div>
         </div>
       </section>
@@ -202,24 +205,77 @@
 
           <p class="s5-closing s5-item">Quem caminha junto nunca esquece quem ensina com o coração.</p>
         </div>
+      </section>
 
-        <div class="pol-modal no-tap-nav" id="pol-modal" hidden>
-          <div class="pol-modal-card">
-            <button type="button" class="pol-close" id="pol-close" aria-label="Fechar foto">
-              <i data-lucide="x"></i>
-            </button>
-            <img id="pol-modal-img" src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="">
-            <div class="pol-modal-cap">
-              <strong id="pol-modal-title">Todo o Grupo LIP</strong>
+      <!-- =====================================
+           SCENE 6 — FAMÍLIA: ISA, FLÁVIA E FERNANDA
+           ===================================== -->
+      <section class="scene scene-family" id="scene-5" data-idx="5" aria-label="Família: Isa, Flávia e Fernanda">
+        <div class="scene-body">
+          <div class="fam-wrap">
+            <h2 class="fam-title f-item">Isa, Flávia<br><em>e Fernanda</em></h2>
+            <p class="fam-lead f-item">Por trás do grande profissional existe um marido e um pai presente, dedicado e apaixonado por cada passo da família.</p>
+
+            <div class="fam-grid no-tap-nav">
+              <button type="button" class="fam-card" data-fam="0" aria-label="Ver foto Pai presente">
+                <img src="./assets/familia-juntas.jpg" width="155" height="206" alt="Xandão abraçando as duas filhas Flávia e Fernanda" style="object-position: 50% 30%">
+                <span>Pai presente</span>
+              </button>
+              <button type="button" class="fam-card" data-fam="1" aria-label="Ver foto Isa, Flávia e Fernanda">
+                <img src="./assets/familia-isa-filhas.jpg" width="154" height="206" alt="Esposa Isa sorrindo com Flávia e Fernanda" style="object-position: 50% 35%">
+                <span>Isa, Flávia e Fernanda</span>
+              </button>
+              <button type="button" class="fam-card" data-fam="2" aria-label="Ver foto Amor em família">
+                <img src="./assets/familia-bahia.jpg" width="155" height="204" alt="Xandão e filha com camisas do Bahia" style="object-position: 50% 25%">
+                <span>Amor em família</span>
+              </button>
+              <button type="button" class="fam-card" data-fam="3" aria-label="Ver foto Carinho de pai">
+                <img src="./assets/familia-piscina.jpg" width="154" height="205" alt="Xandão abraçando a filha à beira da piscina" style="object-position: 50% 28%">
+                <span>Carinho de pai</span>
+              </button>
             </div>
+
+            <p class="fam-closing f-item">Sua maior conquista não está nos painéis. Está em casa.</p>
           </div>
         </div>
       </section>
 
       <!-- =====================================
-           SCENE 6 — MEDALHÃO 3D (THREE.JS)
+           SCENE 7 — DEPOIMENTOS DO GRUPO LIP
            ===================================== -->
-      <section class="scene scene-6" id="scene-5" data-idx="5" aria-label="Medalhão 3D do Grupo LIP">
+      <section class="scene scene-testimonials" id="scene-6" data-idx="6" aria-label="Depoimentos do Grupo LIP">
+        <div class="scene-body">
+          <div class="t-wrap">
+            <h2 class="t-title t-item">Com carinho,<br><em>do Grupo LIP</em></h2>
+
+            <div class="quote-list">
+              <blockquote class="quote-card t-item">
+                <p>“Alexandre foi meu mentor nos meus primeiros projetos. Aprendi muito com ele na parte técnica e sobre a vida também. Serei eternamente grata.”</p>
+                <cite>Lilian</cite>
+              </blockquote>
+
+              <blockquote class="quote-card t-item">
+                <p>“Xandão, Mestre Modbus, o cara é foda. Nossa referência na automação. Sou sempre grato a você.”</p>
+                <cite>Matheuzinho</cite>
+              </blockquote>
+
+              <blockquote class="quote-card t-item">
+                <p>“Xandão abriu portas para mim que ninguém tinha aberto antes. Sou eternamente grato por todo o conhecimento e por toda a paciência que você teve comigo.”</p>
+                <cite>Igor</cite>
+              </blockquote>
+            </div>
+
+            <p class="t-closing t-item">
+              Essas palavras falam por todo o Grupo LIP, incluindo cada amigo que não conseguiu gravar hoje, mas carrega o mesmo carinho e respeito por você.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+           SCENE 8 — MEDALHÃO 3D (THREE.JS)
+           ===================================== -->
+      <section class="scene scene-6" id="scene-7" data-idx="7" aria-label="Medalhão 3D do Grupo LIP">
         <svg class="gallery-guides" viewBox="0 0 400 760" fill="none" aria-hidden="true">
           <line x1="200" y1="88" x2="200" y2="660" stroke="#E8B53E" stroke-opacity="0.1" stroke-width="1"/>
           <line x1="24" y1="365" x2="376" y2="365" stroke="#E8B53E" stroke-opacity="0.1" stroke-width="1"/>
@@ -247,9 +303,9 @@
       </section>
 
       <!-- =====================================
-           SCENE 7 — LETTERPRESS PLATE & CARTÃO PNG
+           SCENE 9 — LETTERPRESS PLATE & CARTÃO PNG
            ===================================== -->
-      <section class="scene scene-7" id="scene-6" data-idx="6" aria-label="Recado final do Grupo LIP">
+      <section class="scene scene-7" id="scene-8" data-idx="8" aria-label="Recado final do Grupo LIP">
         <div class="scene-body center-col scene-finale">
           <article class="share-card" id="share-card">
             <div class="share-card-inner">
@@ -297,6 +353,19 @@
           </div>
         </div>
       </section>
+
+      <!-- Shared Photo Lightbox Modal (Scenes 5 & 6) -->
+      <div class="pol-modal no-tap-nav" id="pol-modal" hidden>
+        <div class="pol-modal-card">
+          <button type="button" class="pol-close" id="pol-close" aria-label="Fechar foto">
+            <i data-lucide="x"></i>
+          </button>
+          <img id="pol-modal-img" src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="">
+          <div class="pol-modal-cap">
+            <strong id="pol-modal-title">Todo o Grupo LIP</strong>
+          </div>
+        </div>
+      </div>
     </div>
 
     <button type="button" class="side-nav side-nav--next no-tap-nav" id="desk-next" aria-label="Próxima cena" hidden>
