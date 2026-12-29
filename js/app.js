@@ -12,14 +12,14 @@
   const SCENE_DURATIONS = [5200, 5600, 6200, 6600, 7500, null, null];
   const TOTAL_SCENES = SCENE_DURATIONS.length;
   const BACKDROPS = {
-    gate: '#07142e',
-    0: '#061b47',
-    1: '#4a2104',
-    2: '#043225',
-    3: '#471907',
-    4: '#062b46',
-    5: '#050c1a',
-    6: '#0b1c49',
+    gate: '#071a3d',
+    0: '#061d4a',
+    1: '#d8cdb8',
+    2: '#052f27',
+    3: '#6f2210',
+    4: '#073b61',
+    5: '#050b16',
+    6: '#071e46',
   };
 
   // Elements
@@ -105,7 +105,7 @@
     } else if (idx === 3) {
       sceneTl = g.timeline()
         .from('#scene-3 .s4-item', { y: 18, opacity: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out' })
-        .from('#scene-3 .c-chip', { scale: 0.92, y: 14, opacity: 0, duration: 0.38, stagger: 0.055, ease: 'power3.out' }, 0.25);
+        .from('#scene-3 .c-item', { y: 12, opacity: 0, duration: 0.36, stagger: 0.05, ease: 'power3.out' }, 0.2);
     } else if (idx === 4) {
       sceneTl = g.timeline()
         .from('#scene-4 .s5-item', { y: 18, opacity: 0, duration: 0.48, stagger: 0.09, ease: 'power3.out' })
@@ -387,8 +387,8 @@
   // Share Button
   document.getElementById('btn-share')?.addEventListener('click', async () => {
     const payload = {
-      title: 'Para o Mestre Modbus, do Grupo LIP',
-      text: 'Olha que homenagem massa todo o Grupo LIP preparou para o Xandão!',
+      title: 'Para Xandão, Mestre Modbus | Grupo LIP',
+      text: 'Olha a homenagem que todo o Grupo LIP preparou para Xandão.',
       url: window.location.href,
     };
     try {

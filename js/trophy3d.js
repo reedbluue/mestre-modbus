@@ -47,13 +47,14 @@ function createEngravedTexture(side) {
     ctx.fillText('★  HONRA AO MÉRITO  ★', size / 2, 290);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '700 104px "Syne", sans-serif';
-    ctx.fillText('MESTRE', size / 2, 435);
+    ctx.font = '600 112px "Fraunces", Georgia, serif';
+    ctx.fillText('Mestre', size / 2, 435);
     ctx.fillStyle = '#FDE047';
-    ctx.fillText('MODBUS', size / 2, 545);
+    ctx.font = 'italic 600 112px "Fraunces", Georgia, serif';
+    ctx.fillText('Modbus', size / 2, 545);
 
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.font = '700 40px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 38px "DM Sans", sans-serif';
     ctx.fillText('ALEXANDRE "XANDÃO" RIBEIRO', size / 2, 650);
 
     ctx.fillStyle = '#FDE68A';
@@ -64,11 +65,11 @@ function createEngravedTexture(side) {
     ctx.font = '700 44px "JetBrains Mono", monospace';
     ctx.fillText('CONCEDIDO POR', size / 2, 320);
 
-    ctx.font = '700 96px "Syne", sans-serif';
-    ctx.fillText('GRUPO', size / 2, 460);
+    ctx.font = '600 104px "Fraunces", Georgia, serif';
+    ctx.fillText('Grupo', size / 2, 460);
     ctx.fillText('LIP', size / 2, 565);
 
-    ctx.font = '700 38px "Plus Jakarta Sans", sans-serif';
+    ctx.font = '700 38px "DM Sans", sans-serif';
     ctx.fillText('Respeito e admiração', size / 2, 670);
 
     ctx.font = '700 34px "JetBrains Mono", monospace';
