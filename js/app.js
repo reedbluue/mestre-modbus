@@ -9,7 +9,7 @@
   }
 
   // Story configuration (duration in ms; null = stays paused until user clicks next)
-  const SCENE_DURATIONS = [5200, 5600, 6200, 6600, 7500, null, null];
+  const SCENE_DURATIONS = [5200, 5600, 6200, 6600, 8200, null, null];
   const TOTAL_SCENES = SCENE_DURATIONS.length;
   const BACKDROPS = {
     gate: '#071a3d',
@@ -290,10 +290,10 @@
 
   // Polaroid Modal (Scene 5)
   const polaroidData = [
-    { src: './assets/xandao-bahia.jpg', title: 'Arena Fonte Nova', pos: '50% 30%' },
-    { src: './assets/xandao-corrida.jpg', title: 'Corrida de rua', pos: '50% 25%' },
-    { src: './assets/xandao-madrid.jpg', title: 'Madridista raiz', pos: '50% 0%' },
-    { src: './assets/xandao-amigos.jpg', title: 'Resenha com a turma', pos: '50% 45%' },
+    { src: './assets/galera-grupo-lip.jpg', title: 'Todo o Grupo LIP', pos: '50% 58%' },
+    { src: './assets/xandao-bracos-abertos.jpg', title: 'Braços abertos', pos: '50% 35%' },
+    { src: './assets/galera-por-do-sol.jpg', title: 'Pôr do sol na Bahia', pos: '50% 62%' },
+    { src: './assets/galera-barco-1.jpg', title: 'Todo mundo a bordo', pos: '50% 42%' },
   ];
   const polModal = document.getElementById('pol-modal');
   const polImg = document.getElementById('pol-modal-img');

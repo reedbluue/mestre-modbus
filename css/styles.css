@@ -205,14 +205,30 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   justify-content: space-between;
 }
 
-.gate-arcs {
+.gate-photo {
   position: absolute;
   top: 0;
+  left: 0;
   right: 0;
-  width: 100%;
-  height: 55%;
-  z-index: 1;
+  height: 68%;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.gate-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.gate-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 57, 129, 0.48) 0%, rgba(10, 57, 129, 0.06) 32%, rgba(10, 57, 129, 0.25) 62%, #0A3981 98%);
 }
 
 .gate-layout {
@@ -372,8 +388,9 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .portrait-block {
   position: relative;
-  width: 216px;
-  height: 216px;
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 4 / 3;
   align-self: flex-start;
 }
 
@@ -394,6 +411,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 35%;
   border-radius: 16px;
   border: 2px solid var(--cobalt);
   box-shadow: 0 18px 40px -18px rgba(18, 24, 38, 0.35);
@@ -671,7 +689,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .polaroid img {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 2px;
 }
@@ -683,6 +701,17 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   font-weight: 500;
   text-align: center;
   line-height: 1.2;
+}
+
+.s5-closing {
+  margin: 24px 0 0;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.42;
+  color: #FDE6B0;
+  text-align: center;
 }
 
 .p1 { transform: rotate(-3.5deg); }
@@ -705,7 +734,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .pol-modal-card {
   position: relative;
-  width: min(100%, 300px);
+  width: min(100%, 348px);
   padding: 12px 12px 16px;
   background: var(--card);
   color: var(--ink);
@@ -731,8 +760,8 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .pol-modal-card img {
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
+  max-height: 58dvh;
+  object-fit: contain;
   border-radius: 4px;
 }
 
@@ -869,7 +898,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .sc-seal {
@@ -888,24 +917,24 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 
 .sc-loc { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; color: #64748B; }
 
-.sc-hero {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.sc-photo-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
   margin-bottom: 12px;
+  border: 1px solid rgba(18, 24, 38, 0.12);
 }
 
-.sc-avatar {
-  width: 72px;
-  height: 72px;
-  border-radius: 12px;
+.sc-photo {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 2px solid var(--cobalt);
-  flex-shrink: 0;
+  object-position: 50% 58%;
 }
 
-.sc-hero h2 {
-  margin: 0;
+.sc-title {
+  margin: 0 0 8px;
   font-family: var(--font-display);
   font-size: 1.55rem;
   font-weight: 600;
@@ -913,16 +942,16 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   color: var(--ink);
 }
 
-.sc-hero h2 em {
+.sc-title em {
   font-style: italic;
   font-weight: 500;
   color: var(--cobalt);
 }
 
 .sc-msg {
-  margin: 0 0 16px;
-  font-size: 13.5px;
-  line-height: 1.54;
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--ink-soft-light);
 }
 
@@ -930,7 +959,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid rgba(18, 24, 38, 0.14);
 }
 
