@@ -1,449 +1,600 @@
 (() => {
   'use strict';
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /*
+   * Única fonte da configuração da história.
+   * durations: um item por passo, em ms; null = avanço manual.
+   * tap: 'both' (esquerda volta, resto avança), 'back' (só volta), 'none'.
+   * music: volume da trilha (0 a 1). cue: ponto da música, em segundos, buscado uma vez.
+   */
+  const CHAPTERS = [
+    { id: 'chamado',     durations: [9000],                     color: '#0A2E6E', tone: 'dark',  music: 0.50, enter: 'rise' },
+    { id: 'alexandre',   durations: [10000],                    color: '#F5EFE2', tone: 'light', music: 0.62, enter: 'wipe' },
+    { id: 'estrada',     durations: [15000],                    color: '#084C3E', tone: 'dark',  music: 0.75, enter: 'push' },
+    { id: 'professor',   durations: [14000],                    color: '#A9341A', tone: 'dark',  music: 0.65, enter: 'push' },
+    { id: 'saudade',     durations: [11000],                    color: '#2B2140', tone: 'dark',  music: 0.26, enter: 'dissolve' },
+    { id: 'depoimentos', durations: [11000, 8500, 11500, 10500], color: '#F5EFE2', tone: 'light', music: 0.28, enter: 'dissolve' },
+    { id: 'galera',      durations: [7500, 8500],               color: '#0B5588', tone: 'dark',  music: 1.00, enter: 'wipe' },
+    { id: 'familia',     durations: [14500, 8000],              color: '#6B1D36', tone: 'dark',  music: 0.34, enter: 'dissolve' },
+    { id: 'medalha',     durations: [null],                     color: '#0A1428', tone: 'dark',  music: 0.70, enter: 'dip', tap: 'back', cue: 108 },
+    { id: 'recado',      durations: [null],                     color: '#0A3981', tone: 'dark',  music: 1.00, enter: 'rise', tap: 'none', cue: 118 },
+    { id: 'musica',      durations: [null],                     color: '#0B4A52', tone: 'dark',  music: 0.50, enter: 'rise', tap: 'none' },
+  ];
+  const GATE_COLOR = '#0A3981';
+  const VIDEO_ID = 'FVDyp4M900U';
 
-  // Initialize Lucide icons
-  if (window.lucide && typeof window.lucide.createIcons === 'function') {
-    window.lucide.createIcons();
-  }
+  const $ = (id) => document.getElementById(id);
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => reducedQuery.matches;
+  const music = window.StoryMusic || { start() {}, nudge() {}, setLevel() {}, setAudible() {}, jump() {}, position: () => 0 };
 
-  // Story configuration (generous relaxed reading durations; null = manual advance)
-  const SCENE_DURATIONS = [8500, 11000, 13500, 15000, 14000, 15500, 18000, null, null];
-  const TOTAL_SCENES = SCENE_DURATIONS.length;
-  const BACKDROPS = {
-    gate: '#071a3d',
-    0: '#061d4a',
-    1: '#d8cdb8',
-    2: '#052f27',
-    3: '#6f2210',
-    4: '#073b61',
-    5: '#3d101f',
-    6: '#d8cdb8',
-    7: '#050b16',
-    8: '#071e46',
-  };
+  const stage = $('stage');
+  const chrome = $('story-chrome');
+  const gate = $('scene-gate');
+  const btnPause = $('btn-pause');
+  const btnSound = $('btn-sound');
+  const deskPrev = $('desk-prev');
+  const deskNext = $('desk-next');
 
-  // Elements
-  const stage = document.getElementById('stage');
-  const backdrop = document.getElementById('desktop-backdrop');
-  const storyChrome = document.getElementById('story-chrome');
-  const gateEl = document.getElementById('scene-gate');
-  const scenes = Array.from({ length: TOTAL_SCENES }, (_, i) => document.getElementById(`scene-${i}`));
-  const pbars = Array.from({ length: TOTAL_SCENES }, (_, i) => document.querySelector(`[data-pbar="${i}"]`));
-  const deskPrev = document.getElementById('desk-prev');
-  const deskNext = document.getElementById('desk-next');
-  const btnPause = document.getElementById('btn-pause');
-  const btnSound = document.getElementById('btn-sound');
+  CHAPTERS.forEach((c) => {
+    c.el = document.querySelector(`[data-chapter="${c.id}"]`);
+    c.el.style.backgroundColor = c.color;
+    c.el.dataset.tone = c.tone;
+    c.el.tabIndex = -1;
+    c.el.inert = true;
+    const bar = document.createElement('div');
+    bar.className = 'pbar';
+    c.bar = bar.appendChild(document.createElement('span'));
+    $('progress-bars').appendChild(bar);
+  });
+  $('progress-bars').style.gridTemplateColumns = `repeat(${CHAPTERS.length}, minmax(0, 1fr))`;
+  const indexOf = (id) => CHAPTERS.findIndex((c) => c.id === id);
 
-  // State
-  let current = -1; // -1 = Gate
-  let isPaused = false;
-  let isHoldPaused = false;
-  let soundOn = true;
+  // -1 = abertura
+  let chapter = -1;
+  let step = 0;
   let elapsed = 0;
   let lastTick = 0;
-  let tickRaf = null;
-  let sceneTl = null;
-  let audioCtx = null;
+  let paused = false;
+  let holding = false;
+  let soundOn = true;
+  let videoTook = false;
+  let cued = new Set();
 
-  // Gentle Web Audio celebratory chime (unlocked on first tap)
-  const playChime = (freq = 523.25, dur = 0.24, vol = 0.055) => {
-    if (!soundOn) return;
-    try {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur + 0.02);
-    } catch {}
-  };
+  const storyStopped = () => paused || holding || document.hidden;
 
-  const playChord = () => {
-    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
-      setTimeout(() => playChime(n, 0.45, 0.045), i * 80);
+  const syncMusic = (opts) => music.setAudible(chapter >= 0 && soundOn && !storyStopped() && !videoTook, opts);
+
+  /* ---------- recursos sob demanda ---------- */
+
+  const loadImages = (i) => {
+    CHAPTERS[i]?.el.querySelectorAll('img[data-src]').forEach((img) => {
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
     });
   };
 
-  // GSAP Per-Scene Kinetic Timelines
-  const animateSceneEnter = (idx) => {
-    if (sceneTl) { sceneTl.kill(); sceneTl = null; }
-    if (!window.gsap || prefersReduced) return;
-    const g = window.gsap;
+  const scripts = {};
+  const loadScript = (src) => {
+    scripts[src] ||= new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => { delete scripts[src]; s.remove(); reject(new Error(src)); };
+      document.head.appendChild(s);
+    });
+    return scripts[src];
+  };
+  const loadConfetti = () => loadScript('./vendor/confetti.browser.js').catch(() => {});
 
-    if (idx === 0) {
-      sceneTl = g.timeline()
-        .from('#scene-0 .k1', { y: 20, opacity: 0, duration: 0.48, ease: 'power3.out' })
-        .from('#scene-0 .k2', { y: 22, opacity: 0, duration: 0.55, ease: 'power3.out' }, '+=0.15')
-        .from('#scene-0 .k3', { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out' }, '+=0.15')
-        .from('#scene-0 .k4', { scale: 0.9, y: 24, opacity: 0, duration: 0.65, ease: 'power3.out' }, '+=0.12');
-    } else if (idx === 1) {
-      sceneTl = g.from('#scene-1 .s2-item', {
-        y: 26, opacity: 0, scale: 0.94, duration: 0.62, stagger: 0.1, ease: 'power3.out',
-      });
-    } else if (idx === 2) {
-      const counter = { val: 1996 };
-      const el = document.getElementById('year-counter');
-      sceneTl = g.timeline()
-        .from('#scene-2 .s3-item', { y: 24, opacity: 0, duration: 0.55, stagger: 0.08, ease: 'power3.out' })
-        .to(counter, {
-          val: 2026,
-          duration: 1.55,
-          ease: 'power2.out',
-          onUpdate: () => { if (el) el.textContent = String(Math.round(counter.val)); },
-        }, 0.15);
-    } else if (idx === 3) {
-      sceneTl = g.timeline()
-        .from('#scene-3 .s4-item', { y: 18, opacity: 0, duration: 0.45, stagger: 0.08, ease: 'power3.out' })
-        .from('#scene-3 .c-item', { y: 12, opacity: 0, duration: 0.36, stagger: 0.05, ease: 'power3.out' }, 0.2);
-    } else if (idx === 4) {
-      sceneTl = g.timeline()
-        .from('#scene-4 .s5-item', { y: 18, opacity: 0, duration: 0.48, stagger: 0.09, ease: 'power3.out' })
-        .from('#scene-4 .polaroid', { scale: 0.88, y: 24, opacity: 0, duration: 0.52, stagger: 0.09, ease: 'power3.out' }, 0.2);
-    } else if (idx === 5) {
-      sceneTl = g.timeline()
-        .from('#scene-5 .f-item', { y: 18, opacity: 0, duration: 0.48, stagger: 0.1, ease: 'power3.out' })
-        .from('#scene-5 .fam-card', { scale: 0.92, y: 20, opacity: 0, duration: 0.48, stagger: 0.09, ease: 'power3.out' }, 0.2);
-    } else if (idx === 6) {
-      sceneTl = g.from('#scene-6 .t-item', {
-        y: 18, opacity: 0, duration: 0.5, stagger: 0.14, ease: 'power3.out',
-      });
-    } else if (idx === 7) {
-      sceneTl = g.from('#scene-7 .s6-item', { y: 20, opacity: 0, duration: 0.55, stagger: 0.1, ease: 'power3.out' });
-      if (typeof window.__spinTrophy === 'function') window.__spinTrophy();
-    } else if (idx === 8) {
-      sceneTl = g.timeline()
-        .from('#scene-8 .share-card', { scale: 0.94, y: 24, opacity: 0, duration: 0.6, ease: 'power3.out' })
-        .from('#scene-8 .finale-actions', { y: 20, opacity: 0, duration: 0.48, ease: 'power3.out' }, '-=0.25');
-      fireConfetti(true);
-    }
+  /* ---------- animação ---------- */
+
+  const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const ENTRANCES = {
+    up:    [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }],
+    fade:  [{ opacity: 0 }, { opacity: 1 }],
+    left:  [{ opacity: 0, transform: 'translateX(-28px)' }, { opacity: 1, transform: 'none' }],
+    right: [{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }],
+    zoom:  [{ opacity: 0, transform: 'scale(1.08)' }, { opacity: 1, transform: 'none' }],
+    stamp: [{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, transform: 'none' }],
+    toss:  [{ opacity: 0, transform: 'translateY(36px) rotate(-5deg) scale(0.94)' }, { opacity: 1, transform: 'none' }],
+  };
+  const DURATION = { fade: 800, zoom: 900, toss: 650 };
+
+  let running = [];
+  const animate = (el, frames, options) => {
+    if (!el.animate) return null;
+    const a = el.animate(frames, { easing: EASE, fill: 'backwards', ...options });
+    running.push(a);
+    return a;
+  };
+  // Toques rápidos: encerra o que estiver em andamento antes de começar de novo.
+  const cancelAnimations = () => {
+    running.forEach((a) => a.cancel());
+    running = [];
+    CHAPTERS.forEach((c) => c.el.classList.remove('is-leaving'));
+    gate.classList.remove('is-leaving');
   };
 
-  // Update Progress Bars
-  const updateBars = (activeRatio = 0) => {
-    pbars.forEach((bar, i) => {
-      if (!bar) return;
-      if (i < current) bar.style.transform = 'scaleX(1)';
-      else if (i === current) bar.style.transform = `scaleX(${Math.min(1, Math.max(0, activeRatio))})`;
-      else bar.style.transform = 'scaleX(0)';
+  const playEntrances = (root, base) => {
+    if (reduced()) return;
+    root.querySelectorAll('[data-in]').forEach((el) => {
+      const holder = el.closest('.step');
+      if (holder && !holder.classList.contains('is-active')) return;
+      const kind = el.dataset.in;
+      animate(el, ENTRANCES[kind], { duration: DURATION[kind] || 520, delay: base + Number(el.dataset.delay || 0) });
     });
   };
 
-  // Auto-advance Timer Loop
-  const stopTimer = () => {
-    if (tickRaf) { cancelAnimationFrame(tickRaf); tickRaf = null; }
+  /* Retorna o atraso, em ms, antes de o conteúdo novo começar a entrar. */
+  const transition = (from, to, kind, dir) => {
+    if (reduced() || !from || !to.animate) return 0;
+    from.classList.add('is-leaving');
+    const done = (a) => { if (a) a.onfinish = () => from.classList.remove('is-leaving'); };
+    const content = [...from.children];
+    if (kind === 'dissolve' || kind === 'dip') {
+      // Primeiro o conteúdo antigo some; só então a cor nova sobe, opaca, sem misturar as duas.
+      const out = kind === 'dip' ? 320 : 180;
+      content.forEach((el) => animate(el, [{ opacity: 1 }, { opacity: 0 }], { duration: out, fill: 'forwards' }));
+      done(animate(to, [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: kind === 'dip' ? 520 : 380, delay: out }));
+      return out + 200;
+    }
+    const frames = {
+      push: [{ transform: `translateX(${100 * dir}%)` }, { transform: 'none' }],
+      rise: [{ transform: `translateY(${100 * dir}%)` }, { transform: 'none' }],
+      wipe: [{ clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+    }[kind];
+    done(animate(to, frames, { duration: 440 }));
+    content.forEach((el) => animate(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+    return 240;
   };
 
-  const runTimer = (now) => {
-    if (current < 0) return;
-    const dur = SCENE_DURATIONS[current];
-    if (!dur) {
-      updateBars(1);
-      return;
-    }
-    if (!lastTick) lastTick = now;
-    const dt = now - lastTick;
-    lastTick = now;
-    if (!isPaused && !isHoldPaused) {
-      elapsed += dt;
-      const ratio = elapsed / dur;
-      updateBars(ratio);
-      if (ratio >= 1) {
-        goToScene(current + 1);
-        return;
+  /* ---------- contador de anos ---------- */
+
+  const yearEl = $('year-counter');
+  let yearRaf = 0;
+  const stopYear = () => { cancelAnimationFrame(yearRaf); yearEl.textContent = '2026'; };
+  const runYear = (delay) => {
+    stopYear();
+    if (reduced()) return;
+    let t = -delay;
+    let prev = 0;
+    yearEl.textContent = '1996';
+    const tick = (now) => {
+      if (prev && !storyStopped()) t += Math.min(100, now - prev);
+      prev = now;
+      const p = Math.min(1, Math.max(0, t / 3200));
+      yearEl.textContent = String(Math.round(1996 + 30 * (1 - (1 - p) ** 2)));
+      if (p < 1) yearRaf = requestAnimationFrame(tick);
+    };
+    yearRaf = requestAnimationFrame(tick);
+  };
+
+  /* ---------- medalhão ---------- */
+
+  let trophy = null;
+  let trophyPromise = null;
+  const showFallback = () => {
+    $('trophy-canvas').hidden = true;
+    $('trophy-fallback').hidden = false;
+    $('trophy-hint').hidden = true;
+  };
+  const loadTrophy = () => {
+    trophyPromise ||= import('./trophy3d.js')
+      .then((m) => m.createTrophy($('trophy-wrap'), $('trophy-canvas'), showFallback))
+      .then((t) => { trophy = t; })
+      .catch(showFallback);
+    return trophyPromise;
+  };
+  const enterTrophy = () => {
+    const slow = setTimeout(() => { if (!trophy) showFallback(); }, 4000);
+    loadTrophy().then(() => {
+      clearTimeout(slow);
+      if (!trophy) return;
+      $('trophy-canvas').hidden = false;
+      $('trophy-fallback').hidden = true;
+      $('trophy-hint').hidden = false;
+      if (CHAPTERS[chapter]?.id === 'medalha') trophy.start(reduced());
+    });
+  };
+
+  /* ---------- recado ---------- */
+
+  const actions = $('finale-actions');
+  let revealTimer = 0;
+  let recadoConfetti = false;
+  const COLORS = ['#FBBF24', '#38BDF8', '#4ADE80', '#FFFFFF', '#F59E0B'];
+  const burst = () => loadConfetti().then(() => {
+    if (!window.confetti) return;
+    [0.25, 0.75].forEach((x) => window.confetti({
+      particleCount: 60, spread: 68, origin: { x, y: 0.65 }, colors: COLORS, disableForReducedMotion: true,
+    }));
+  });
+
+  const enterRecado = () => {
+    const card = $('share-card');
+    actions.classList.add('is-waiting');
+    loadScript('./vendor/html-to-image.js').catch(() => {});
+    // Enquanto as ações não aparecem, o cartão fica no centro.
+    const wide = stage.clientWidth > stage.clientHeight * 1.2;
+    const shift = wide ? `translateX(${(actions.offsetWidth + 16) / 2}px)` : `translateY(${(actions.offsetHeight + 12) / 2}px)`;
+    card.style.transform = shift;
+    revealTimer = setTimeout(() => {
+      actions.classList.remove('is-waiting');
+      card.style.transform = '';
+      if (!reduced()) {
+        animate(card, [{ transform: shift }, { transform: 'none' }], { duration: 600 });
+        animate(actions, ENTRANCES.up, { duration: 600, delay: 150 });
       }
-    }
-    tickRaf = requestAnimationFrame(runTimer);
+      if (!recadoConfetti) { recadoConfetti = true; burst(); }
+    }, 3000);
+  };
+  const leaveRecado = () => {
+    clearTimeout(revealTimer);
+    $('share-card').style.transform = '';
   };
 
-  // Switch Scene
-  const goToScene = (idx) => {
-    if (idx < 0 || idx >= TOTAL_SCENES) return;
-    closePolaroid();
-    current = idx;
+  /* ---------- vídeo ---------- */
+
+  const playerBox = $('player');
+  let frame = null;
+  let yt = null;
+  let ytReady = false;
+  let ytApi = null;
+  let videoConfetti = false;
+
+  const loadYouTubeApi = () => {
+    ytApi ||= new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = resolve;
+      loadScript('https://www.youtube.com/iframe_api').catch((e) => { ytApi = null; reject(e); });
+    });
+    return ytApi;
+  };
+
+  const videoStarted = () => {
+    if (CHAPTERS[chapter]?.id !== 'musica') return;
+    videoTook = true;
+    syncMusic();
+    if (videoConfetti) return;
+    videoConfetti = true;
+    loadConfetti().then(() => {
+      if (!window.confetti) return;
+      // Tela própria atrás do player: o confete não cobre o vídeo.
+      const shoot = window.confetti.create($('video-confetti'), { resize: true, disableForReducedMotion: true });
+      [0.15, 0.85].forEach((x) => shoot({ particleCount: 80, spread: 80, startVelocity: 38, origin: { x, y: 0.75 }, colors: COLORS }));
+    });
+  };
+
+  const videoFailed = () => {
+    $('video-error').textContent = 'O vídeo não abriu aqui. Assista pelo link:';
+    $('yt-link').classList.add('is-main');
+  };
+
+  const mountVideo = () => {
+    if (frame) return;
+    const params = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0' });
+    if (location.protocol.startsWith('http')) params.set('origin', location.origin);
+    frame = document.createElement('iframe');
+    frame.title = 'Vídeo: A Amizade, Fundo de Quintal';
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params}`;
+    playerBox.appendChild(frame);
+    const mine = frame;
+    loadYouTubeApi().then(() => {
+      if (frame !== mine) return;
+      yt = new window.YT.Player(mine, {
+        events: {
+          onReady: () => { ytReady = true; },
+          onError: videoFailed,
+          onStateChange: (e) => { if (e.data === window.YT.PlayerState.PLAYING) videoStarted(); },
+        },
+      });
+    }).catch(videoFailed);
+  };
+
+  const pauseVideo = () => { try { if (ytReady) yt.pauseVideo(); } catch {} };
+  const leaveVideo = () => {
+    videoTook = false;
+    if (ytReady) { pauseVideo(); return; }
+    frame?.remove();
+    frame = null;
+    yt = null;
+  };
+
+  // Reserva se a API não carregar: o foco entrando no player indica o toque no play.
+  window.addEventListener('blur', () => {
+    setTimeout(() => { if (!ytReady && frame && document.activeElement === frame) videoStarted(); }, 0);
+  });
+  $('yt-link').addEventListener('click', () => { pauseVideo(); videoTook = true; syncMusic(); });
+
+  /* ---------- navegação ---------- */
+
+  const HOOKS = {
+    estrada: { enter: (d) => runYear(d + 200), leave: stopYear },
+    medalha: { enter: enterTrophy, leave: () => trophy?.stop() },
+    recado: { enter: enterRecado, leave: leaveRecado },
+    musica: { enter: mountVideo, leave: leaveVideo },
+  };
+
+  const updateBars = (ratio) => {
+    CHAPTERS.forEach((c, i) => {
+      let v = i < chapter ? 1 : 0;
+      if (i === chapter) v = c.durations[0] === null ? 1 : (step + Math.min(1, ratio)) / c.durations.length;
+      c.bar.style.transform = `scaleX(${v})`;
+    });
+  };
+
+  const showStep = (c, n) => {
+    c.el.querySelectorAll('.step').forEach((el) => {
+      const on = Number(el.dataset.step) === n;
+      el.classList.toggle('is-active', on);
+      el.inert = !on;
+    });
+    c.el.dataset.at = String(n);
+  };
+
+  const go = (to, toStep = 0) => {
+    if (to < 0 || to >= CHAPTERS.length) return;
+    const next = CHAPTERS[to];
+    const prev = CHAPTERS[chapter];
+    const dir = to > chapter || (to === chapter && toStep > step) ? 1 : -1;
+    const sameChapter = to === chapter;
+    const fromEl = prev ? prev.el : gate;
+
+    cancelAnimations();
+    // O foco não pode ficar numa cena que vai sumir.
+    const focused = document.activeElement;
+    const refocus = !sameChapter && fromEl.contains(focused);
+
+    if (!sameChapter) HOOKS[prev?.id]?.leave();
+    chapter = to;
+    step = toStep;
     elapsed = 0;
     lastTick = 0;
-    stopTimer();
 
-    if (gateEl) gateEl.classList.remove('is-active');
-    if (storyChrome) storyChrome.hidden = false;
-    if (deskPrev) deskPrev.hidden = false;
-    if (deskNext) deskNext.hidden = false;
+    loadImages(to);
+    loadImages(to + 1);
+    showStep(next, step);
 
-    if (stage) stage.dataset.sceneTheme = String(idx);
-    if (backdrop) backdrop.style.background = BACKDROPS[idx] || BACKDROPS.gate;
-
-    scenes.forEach((sc, i) => {
-      if (sc) sc.classList.toggle('is-active', i === idx);
-    });
-
-    // Reset progress visual
-    updateBars(SCENE_DURATIONS[idx] ? 0 : 1);
-
-    // Subtle chime scaled upward per chapter
-    const notes = [392.0, 440.0, 493.88, 523.25, 587.33, 622.25, 659.25, 739.99, 783.99];
-    playChime(notes[idx] || 523.25, 0.22, 0.04);
-
-    animateSceneEnter(idx);
-    tickRaf = requestAnimationFrame(runTimer);
-  };
-
-  // Open Gate button
-  document.getElementById('btn-open')?.addEventListener('click', () => {
-    playChord();
-    goToScene(0);
-  });
-
-  // Pause & Sound Controls
-  const updatePauseIcon = () => {
-    if (!btnPause) return;
-    btnPause.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-    btnPause.innerHTML = `<i data-lucide="${isPaused ? 'play' : 'pause'}"></i>`;
-    if (window.lucide) window.lucide.createIcons();
-  };
-
-  btnPause?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    isPaused = !isPaused;
-    updatePauseIcon();
-  });
-
-  btnSound?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    soundOn = !soundOn;
-    btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    btnSound.innerHTML = `<i data-lucide="${soundOn ? 'volume-2' : 'volume-x'}"></i>`;
-    if (window.lucide) window.lucide.createIcons();
-    if (soundOn) playChime(587.33, 0.16, 0.04);
-  });
-
-  // Desktop flanking arrows
-  deskPrev?.addEventListener('click', () => goToScene(Math.max(0, current - 1)));
-  deskNext?.addEventListener('click', () => goToScene(Math.min(TOTAL_SCENES - 1, current + 1)));
-  document.getElementById('btn-to-finale')?.addEventListener('click', () => goToScene(8));
-
-  // Keyboard shortcuts
-  document.addEventListener('keydown', (e) => {
-    if (current < 0) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        playChord();
-        goToScene(0);
-      }
-      return;
-    }
-    if (e.key === 'ArrowRight') goToScene(Math.min(TOTAL_SCENES - 1, current + 1));
-    else if (e.key === 'ArrowLeft') goToScene(Math.max(0, current - 1));
-    else if (e.key === ' ') {
-      e.preventDefault();
-      isPaused = !isPaused;
-      updatePauseIcon();
-    } else if (e.key === 'Escape') {
-      closePolaroid();
-    }
-  });
-
-  // Touch / Tap navigation (left 28% back, right 72% next) + Hold to pause
-  let holdTimer = null;
-  let pointerStartX = 0;
-  let pointerStartY = 0;
-  let pointerDownTime = 0;
-  let navBlocked = false;
-
-  stage?.addEventListener('pointerdown', (e) => {
-    if (current < 0) return;
-    navBlocked = Boolean(e.target.closest('button, a, canvas, .no-tap-nav'));
-    if (navBlocked) return;
-    pointerStartX = e.clientX;
-    pointerStartY = e.clientY;
-    pointerDownTime = performance.now();
-    holdTimer = setTimeout(() => { isHoldPaused = true; }, 220);
-  });
-
-  stage?.addEventListener('pointerup', (e) => {
-    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-    const wasHeld = isHoldPaused;
-    isHoldPaused = false;
-    if (current < 0 || navBlocked || wasHeld) return;
-
-    const dx = e.clientX - pointerStartX;
-    const dy = e.clientY - pointerStartY;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0 && current < TOTAL_SCENES - 1) goToScene(current + 1);
-      else if (dx > 0 && current > 0) goToScene(current - 1);
-      return;
-    }
-    if (performance.now() - pointerDownTime < 260 && Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-      const r = stage.getBoundingClientRect();
-      const relX = (e.clientX - r.left) / r.width;
-      if (relX < 0.28) goToScene(Math.max(0, current - 1));
-      else if (current < 7) goToScene(Math.min(TOTAL_SCENES - 1, current + 1));
-    }
-  });
-
-  stage?.addEventListener('pointercancel', () => {
-    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-    isHoldPaused = false;
-  });
-
-  // Polaroid Modal (Scene 5)
-  const polaroidData = [
-    { src: './assets/galera-grupo-lip.jpg', title: 'Todo o Grupo LIP', pos: '50% 58%' },
-    { src: './assets/xandao-bracos-abertos.jpg', title: 'Braços abertos', pos: '50% 35%' },
-    { src: './assets/galera-por-do-sol.jpg', title: 'Pôr do sol na Bahia', pos: '50% 62%' },
-    { src: './assets/galera-barco-1.jpg', title: 'Todo mundo a bordo', pos: '50% 42%' },
-  ];
-  const polModal = document.getElementById('pol-modal');
-  const polImg = document.getElementById('pol-modal-img');
-  const polTitle = document.getElementById('pol-modal-title');
-
-  const closePolaroid = () => {
-    if (!polModal) return;
-    polModal.hidden = true;
-    isHoldPaused = false;
-  };
-
-  const familyData = [
-    { src: './assets/familia-juntas.jpg', title: 'Pai presente', pos: '50% 30%' },
-    { src: './assets/familia-isa-filhas.jpg', title: 'Isa, Flávia e Fernanda', pos: '50% 35%' },
-    { src: './assets/familia-bahia.jpg', title: 'Amor em família', pos: '50% 25%' },
-    { src: './assets/familia-piscina.jpg', title: 'Carinho de pai', pos: '50% 28%' },
-  ];
-
-  const openPhotoModal = (item) => {
-    if (!item || !polModal) return;
-    if (polImg) { polImg.src = item.src; polImg.alt = item.title; polImg.style.objectPosition = item.pos; }
-    if (polTitle) polTitle.textContent = item.title;
-    polModal.hidden = false;
-    isHoldPaused = true;
-    playChime(659.25, 0.14, 0.035);
-  };
-
-  document.querySelectorAll('.polaroid').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openPhotoModal(polaroidData[Number(btn.dataset.pol)]);
-    });
-  });
-
-  document.querySelectorAll('.fam-card').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openPhotoModal(familyData[Number(btn.dataset.fam)]);
-    });
-  });
-
-  document.getElementById('pol-close')?.addEventListener('click', closePolaroid);
-  polModal?.addEventListener('click', (e) => {
-    if (e.target === polModal) closePolaroid();
-  });
-
-  // Confetti & Applause (Persistent)
-  const APPLAUSE_KEY = 'mestre_modbus_aplausos_v3';
-  const appNumEl = document.getElementById('app-num');
-  let applauseCount = 0;
-  try {
-    applauseCount = Math.max(0, parseInt(localStorage.getItem(APPLAUSE_KEY) || '0', 10) || 0);
-  } catch { applauseCount = 0; }
-  if (appNumEl) appNumEl.textContent = String(applauseCount);
-
-  const fireConfetti = (big = false) => {
-    if (!window.confetti || prefersReduced) return;
-    const colors = ['#FBBF24', '#38BDF8', '#4ADE80', '#FFFFFF', '#F59E0B'];
-    if (big) {
-      window.confetti({ particleCount: 70, spread: 68, origin: { x: 0.25, y: 0.65 }, colors });
-      window.confetti({ particleCount: 70, spread: 68, origin: { x: 0.75, y: 0.65 }, colors });
+    let delay = 0;
+    if (!sameChapter) {
+      fromEl.classList.remove('is-active');
+      fromEl.inert = true;
+      next.el.classList.add('is-active');
+      next.el.inert = false;
+      next.el.scrollTop = 0;
+      delay = transition(fromEl, next.el, next.enter, dir);
+      chrome.hidden = false;
+      deskPrev.hidden = false;
+      deskNext.hidden = false;
+      stage.dataset.tone = next.tone;
+      stage.style.backgroundColor = next.color;
+      document.documentElement.style.setProperty('--bg', next.color);
+      document.documentElement.dataset.tone = next.tone;
+      if (refocus) next.el.focus({ preventScroll: true });
+      playEntrances(next.el, delay);
+      HOOKS[next.id]?.enter(delay);
     } else {
-      window.confetti({ particleCount: 55, spread: 60, origin: { y: 0.68 }, colors });
+      playEntrances(next.el.querySelector('.step.is-active') || next.el, 0);
     }
+
+    deskPrev.disabled = chapter === 0 && step === 0;
+    deskNext.disabled = chapter === CHAPTERS.length - 1;
+    updateBars(0);
+
+    music.setLevel(next.music);
+    if (next.cue && !cued.has(next.id)) {
+      // Só na primeira entrada (até “Rever”): fora da janela do ponto, vai até ele, mesmo para trás.
+      cued.add(next.id);
+      const at = music.position();
+      if (at < next.cue - 3 || at > next.cue + 6) music.jump(next.cue);
+    }
+    syncMusic();
+
+    if (next.id === 'galera' || next.id === 'familia') loadTrophy();
+    if (next.id === 'medalha') loadConfetti();
   };
 
-  document.getElementById('btn-applause')?.addEventListener('click', () => {
-    applauseCount += 1;
-    if (appNumEl) appNumEl.textContent = String(applauseCount);
-    try { localStorage.setItem(APPLAUSE_KEY, String(applauseCount)); } catch {}
-    if (navigator.vibrate) { try { navigator.vibrate([20, 30, 20]); } catch {} }
-    playChord();
-    fireConfetti(true);
+  const next = () => {
+    if (chapter < 0) return;
+    if (step < CHAPTERS[chapter].durations.length - 1) go(chapter, step + 1);
+    else go(chapter + 1, 0);
+  };
+  const back = () => {
+    if (chapter < 0) return;
+    if (step > 0) go(chapter, step - 1);
+    else if (chapter > 0) go(chapter - 1, CHAPTERS[chapter - 1].durations.length - 1);
+  };
+
+  const tick = (now) => {
+    const dur = CHAPTERS[chapter]?.durations[step];
+    // Um intervalo grande (aba suspensa, travada) não conta como leitura.
+    const dt = lastTick ? Math.min(now - lastTick, 100) : 0;
+    lastTick = now;
+    if (dur && !storyStopped()) {
+      elapsed += dt;
+      updateBars(elapsed / dur);
+      if (elapsed >= dur) next();
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  const open = () => {
+    if (chapter >= 0) return;
+    music.setLevel(CHAPTERS[0].music);
+    if (soundOn) music.start();
+    go(0);
+  };
+
+  /* ---------- controles ---------- */
+
+  $('btn-open').addEventListener('click', open);
+
+  const setPaused = (value) => {
+    paused = value;
+    btnPause.setAttribute('aria-pressed', String(paused));
+    btnPause.setAttribute('aria-label', paused ? 'Continuar história' : 'Pausar história');
+    if (paused) pauseVideo();
+    syncMusic();
+  };
+  btnPause.addEventListener('click', () => setPaused(!paused));
+
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    btnSound.setAttribute('aria-pressed', String(soundOn));
+    try { if (ytReady && CHAPTERS[chapter]?.id === 'musica') soundOn ? yt.unMute() : yt.mute(); } catch {}
+    syncMusic();
   });
 
-  // Download Share Card as PNG (html-to-image)
-  const btnDownload = document.getElementById('btn-download');
-  const dlLabel = document.getElementById('download-label');
-  const statusEl = document.getElementById('finale-status');
+  document.addEventListener('click', () => music.nudge());
+  deskPrev.addEventListener('click', back);
+  deskNext.addEventListener('click', next);
+  $('btn-to-finale').addEventListener('click', () => go(indexOf('recado')));
+  $('btn-to-music').addEventListener('click', () => go(indexOf('musica')));
 
-  btnDownload?.addEventListener('click', async () => {
-    const card = document.getElementById('share-card');
-    if (!card || !window.htmlToImage) {
-      if (statusEl) statusEl.textContent = 'Exportação indisponível neste navegador.';
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    // Botões e links focados recebem Espaço e Enter normalmente.
+    const onControl = e.target.closest?.('button, a, iframe');
+    const activate = e.key === ' ' || e.key === 'Enter';
+    if (chapter < 0) {
+      if (activate && !onControl) { e.preventDefault(); open(); }
       return;
     }
-    if (dlLabel) dlLabel.textContent = 'Gerando imagem…';
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') back();
+    else if (e.key === ' ' && !onControl) {
+      e.preventDefault();
+      if (!e.repeat) setPaused(!paused);
+    }
+  });
+
+  /* ---------- toque: avançar, voltar, arrastar e segurar ---------- */
+
+  let pointer = null;
+  let holdTimer = 0;
+  const zoomed = () => (window.visualViewport?.scale || 1) > 1.01;
+
+  const release = () => {
+    clearTimeout(holdTimer);
+    pointer = null;
+    if (holding) { holding = false; syncMusic(); }
+  };
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (chapter < 0 || e.button > 0) return;
+    if (pointer) { release(); return; } // segundo dedo: é pinça
+    if (e.target.closest('button, a, iframe, .trophy-wrap, .player')) return;
+    pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+    try { stage.setPointerCapture(e.pointerId); } catch {}
+    holdTimer = setTimeout(() => { holding = true; syncMusic(); }, 220);
+  });
+
+  stage.addEventListener('pointerup', (e) => {
+    if (!pointer || pointer.id !== e.pointerId) return;
+    const dx = e.clientX - pointer.x;
+    const dy = e.clientY - pointer.y;
+    const quick = performance.now() - pointer.t < 300;
+    const held = holding;
+    release();
+    if (zoomed()) return;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      dx < 0 ? next() : back();
+      return;
+    }
+    if (held || !quick || Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
+    const mode = CHAPTERS[chapter].tap || 'both';
+    if (mode === 'none') return;
+    const r = stage.getBoundingClientRect();
+    if ((e.clientX - r.left) / r.width < 0.28) back();
+    else if (mode === 'both') next();
+  });
+
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('blur', release);
+  stage.addEventListener('contextmenu', (e) => { if (!e.target.closest('a, iframe')) e.preventDefault(); });
+  window.visualViewport?.addEventListener('resize', () => { stage.classList.toggle('is-zoomed', zoomed()); });
+
+  document.addEventListener('visibilitychange', () => {
+    lastTick = 0;
+    if (document.hidden) { release(); pauseVideo(); }
+    syncMusic({ immediate: document.hidden });
+  });
+  window.addEventListener('pagehide', () => music.setAudible(false, { immediate: true }));
+
+  /* ---------- aplaudir, baixar, compartilhar, rever ---------- */
+
+  const status = $('finale-status');
+
+  $('btn-applause').addEventListener('click', () => {
+    navigator.vibrate?.([20, 30, 20]);
+    burst();
+  });
+
+  $('btn-download').addEventListener('click', async () => {
+    const label = $('download-label');
+    label.textContent = 'Gerando…';
+    // Cópia em tamanho fixo: o PNG sai igual em qualquer tela.
+    const holder = document.createElement('div');
+    holder.className = 'export-holder';
+    const card = $('share-card').cloneNode(true);
+    card.removeAttribute('id');
+    card.removeAttribute('style');
+    holder.appendChild(card);
+    document.body.appendChild(holder);
     try {
-      let dataUrl;
+      await loadScript('./vendor/html-to-image.js');
+      await card.querySelector('img').decode();
+      await document.fonts?.ready;
+      let url;
       try {
-        dataUrl = await window.htmlToImage.toPng(card, { pixelRatio: 2.5, cacheBust: true });
+        url = await window.htmlToImage.toPng(card, { pixelRatio: 2.5 });
       } catch {
-        dataUrl = await window.htmlToImage.toPng(card, { pixelRatio: 2, skipFonts: true });
+        url = await window.htmlToImage.toPng(card, { pixelRatio: 2, skipFonts: true });
       }
       const link = document.createElement('a');
       link.download = 'homenagem-mestre-modbus.png';
-      link.href = dataUrl;
+      link.href = url;
       link.click();
-      if (statusEl) statusEl.textContent = 'Cartão baixado.';
-      playChime(783.99, 0.25, 0.045);
+      status.textContent = 'Cartão baixado.';
     } catch {
-      if (statusEl) statusEl.textContent = 'Não deu para gerar a imagem. Tente de novo ou tire um print do cartão.';
+      status.textContent = 'Não deu para gerar a imagem. Tente de novo ou tire um print do cartão.';
     } finally {
-      if (dlLabel) dlLabel.textContent = 'Baixar cartão';
+      holder.remove();
+      label.textContent = 'Baixar cartão';
     }
   });
 
-  // Share Button
-  document.getElementById('btn-share')?.addEventListener('click', async () => {
-    const payload = {
-      title: 'Para Xandão, Mestre Modbus | Grupo LIP',
-      text: 'Olha a homenagem que todo o Grupo LIP preparou para Xandão.',
-      url: window.location.href,
-    };
+  $('btn-share').addEventListener('click', async () => {
+    const url = window.location.href;
     try {
       if (navigator.share) {
-        await navigator.share(payload);
-        if (statusEl) statusEl.textContent = 'Homenagem compartilhada.';
+        await navigator.share({
+          title: 'Para Xandão, Mestre Modbus | Grupo LIP',
+          text: 'Olha a homenagem que todo o Grupo LIP preparou para Xandão.',
+          url,
+        });
+        status.textContent = 'Homenagem compartilhada.';
         return;
       }
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(window.location.href);
-      } else {
-        const inp = document.createElement('input');
-        inp.value = window.location.href;
-        document.body.appendChild(inp);
-        inp.select();
-        document.execCommand('copy');
-        inp.remove();
-      }
-      if (statusEl) statusEl.textContent = 'Link copiado.';
-    } catch {
-      if (statusEl) statusEl.textContent = 'Não deu para copiar. Copie o endereço na barra do navegador.';
+      await navigator.clipboard.writeText(url);
+      status.textContent = 'Link copiado.';
+    } catch (err) {
+      // Fechar a folha de compartilhamento não é erro.
+      status.textContent = err?.name === 'AbortError' ? '' : 'Não deu para copiar. Copie o endereço na barra do navegador.';
     }
   });
 
-  // Replay Button
-  document.getElementById('btn-replay')?.addEventListener('click', () => {
-    isPaused = false;
-    updatePauseIcon();
-    goToScene(0);
+  $('btn-replay').addEventListener('click', () => {
+    cued = new Set();
+    recadoConfetti = false;
+    videoConfetti = false;
+    status.textContent = '';
+    setPaused(false);
+    music.jump(0);
+    go(0);
   });
 })();

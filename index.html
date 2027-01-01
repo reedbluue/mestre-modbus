@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Para Xandão, Mestre Modbus | Grupo LIP</title>
   <meta name="description" content="Uma homenagem de todo o Grupo LIP para Alexandre Da Silva Ribeiro, Xandão, Mestre Modbus.">
   <meta name="theme-color" content="#0A3981">
@@ -13,131 +13,102 @@
   <meta property="og:image" content="https://mestremodbus.com.br/assets/xandao-bracos-abertos.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230A3981' stroke='%23E8B53E' stroke-width='2'/%3E%3Ctext x='16' y='21' font-family='Georgia,serif' font-size='15' font-weight='700' fill='%23E8B53E' text-anchor='middle'%3EX%3C/text%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+  <link rel="preload" href="./vendor/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./vendor/fonts/dmsans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
-  <div class="desktop-backdrop" id="desktop-backdrop" aria-hidden="true"></div>
+  <div class="desktop-backdrop" aria-hidden="true">
+    <svg class="backdrop-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none">
+      <path d="M0 90 H90 V34 H170 V90 H240 V50 H320 V90 H430 V26 H520 V90 H600 V56 H690 V90 H780 V38 H850 V90 H940 V34 H1040 V90 H1120 V50 H1200 V90 H1300 V26 H1370 V90 H1440" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <p class="backdrop-sign">Para <em>Xandão</em><span>Grupo LIP</span></p>
+  </div>
 
   <div class="theater">
-    <button type="button" class="side-nav side-nav--prev no-tap-nav" id="desk-prev" aria-label="Cena anterior" hidden>
-      <i data-lucide="chevron-left"></i>
+    <button type="button" class="side-nav" id="desk-prev" aria-label="Voltar" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
     </button>
 
-    <div class="stage" id="stage" data-scene-theme="gate">
-      <!-- Archival print grain texture -->
-      <div class="print-grain" aria-hidden="true"></div>
-
-      <!-- Story Progress & Utility Chrome -->
+    <main class="stage" id="stage" tabindex="-1" data-tone="dark">
       <header class="story-chrome" id="story-chrome" hidden>
-        <div class="progress-bars" id="progress-bars" aria-label="Progresso da homenagem">
-          <div class="pbar"><span data-pbar="0"></span></div>
-          <div class="pbar"><span data-pbar="1"></span></div>
-          <div class="pbar"><span data-pbar="2"></span></div>
-          <div class="pbar"><span data-pbar="3"></span></div>
-          <div class="pbar"><span data-pbar="4"></span></div>
-          <div class="pbar"><span data-pbar="5"></span></div>
-          <div class="pbar"><span data-pbar="6"></span></div>
-          <div class="pbar"><span data-pbar="7"></span></div>
-          <div class="pbar"><span data-pbar="8"></span></div>
-        </div>
-        <div class="chrome-row">
-          <div class="chrome-controls no-tap-nav">
-            <button type="button" class="icon-ctl" id="btn-pause" aria-label="Pausar história" aria-pressed="false">
-              <i data-lucide="pause"></i>
-            </button>
-            <button type="button" class="icon-ctl" id="btn-sound" aria-label="Ativar ou silenciar som" aria-pressed="true">
-              <i data-lucide="volume-2"></i>
-            </button>
-          </div>
+        <div class="progress-bars" id="progress-bars" aria-hidden="true"></div>
+        <div class="chrome-controls">
+          <button type="button" class="icon-ctl" id="btn-pause" aria-label="Pausar história" aria-pressed="false">
+            <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          </button>
+          <button type="button" class="icon-ctl" id="btn-sound" aria-label="Som" aria-pressed="true">
+            <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+            <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>
+          </button>
         </div>
       </header>
 
-      <!-- =====================================
-           SCREEN 0 — SEALED INVITATION POSTER
-           ===================================== -->
-      <section class="scene scene-gate is-active" id="scene-gate" data-idx="-1" aria-label="Abertura da homenagem">
+      <!-- ABERTURA -->
+      <section class="scene scene-gate is-active" id="scene-gate" aria-label="Abertura da homenagem">
         <div class="gate-photo" aria-hidden="true">
           <img src="./assets/xandao-bracos-abertos.jpg" width="1024" height="768" alt="">
         </div>
-
-        <div class="gate-layout">
-          <div class="gate-top">
-            <span class="gate-seal" aria-hidden="true">LIP</span>
-            <p class="gate-origin">Salvador, Bahia</p>
-          </div>
-
-          <div class="gate-card">
-            <h1 class="gate-title">Para<br><em>Xandão</em></h1>
-            <p class="gate-sub">Uma homenagem de todo o Grupo LIP.</p>
-            <button type="button" class="btn-open no-tap-nav" id="btn-open">Abrir homenagem</button>
-          </div>
+        <p class="gate-seal" aria-hidden="true">LIP</p>
+        <p class="gate-origin">Salvador, Bahia</p>
+        <div class="gate-card">
+          <h1 class="gate-title">Para <br><em>Xandão</em></h1>
+          <p class="gate-sub">Uma homenagem de todo o Grupo LIP.</p>
+          <button type="button" class="btn-open" id="btn-open">Abrir homenagem</button>
+          <noscript><p class="gate-sub">Ative o JavaScript para abrir a homenagem.</p></noscript>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 1 — O CHAMADO (SWISS POSTER)
-           ===================================== -->
-      <section class="scene scene-1" id="scene-0" data-idx="0" aria-label="O Chamado">
+      <!-- 1. CHAMADO -->
+      <section class="scene s-chamado" data-chapter="chamado" aria-label="O Chamado">
         <svg class="osc-wave" viewBox="0 0 420 120" fill="none" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 90 H36 V34 H82 V90 H116 V50 H156 V90 H212 V26 H254 V90 H292 V56 H334 V90 H368 V38 H420" stroke="#E8B53E" stroke-width="2" stroke-opacity="0.34"/>
           <line x1="0" y1="90" x2="420" y2="90" stroke="#F5EFE2" stroke-width="1" stroke-opacity="0.16"/>
-          <line x1="0" y1="58" x2="420" y2="58" stroke="#F5EFE2" stroke-width="1" stroke-opacity="0.1" stroke-dasharray="4 6"/>
         </svg>
-
-        <div class="scene-body">
+        <div class="body">
           <div class="poster-axis">
-            <p class="s-line k1">No Grupo LIP,</p>
-            <p class="s-line k2">quando o protocolo aperta e ninguém acha o erro,</p>
-            <p class="s-line k3">todo mundo chama:</p>
-            <h2 class="mega-title k4">Mestre<br><em>Modbus.</em></h2>
+            <p class="s-line" data-in="up">No Grupo LIP,</p>
+            <p class="s-line" data-in="up" data-delay="600">quando o protocolo aperta e ninguém acha o erro,</p>
+            <p class="s-line" data-in="up" data-delay="1300">todo mundo chama:</p>
+            <h2 class="mega-title" data-in="stamp" data-delay="2000">Mestre <br><em>Modbus.</em></h2>
           </div>
+          <p class="tap-hint">Toque para avançar · segure para pausar</p>
         </div>
-        <p class="tap-hint">Toque para avançar</p>
       </section>
 
-      <!-- =====================================
-           SCENE 2 — ALEXANDRE (WARM CREAM SPREAD)
-           ===================================== -->
-      <section class="scene scene-2" id="scene-1" data-idx="1" aria-label="Alexandre Xandão Ribeiro">
-        <div class="scene-body">
-          <div class="editorial-spread">
-            <div class="portrait-block s2-item">
-              <div class="portrait-offset" aria-hidden="true"></div>
-              <img class="spread-avatar" src="./assets/xandao-bracos-abertos.jpg" width="1024" height="768" alt="Alexandre Da Silva Ribeiro, Xandão, de braços abertos no barco">
+      <!-- 2. ALEXANDRE -->
+      <section class="scene s-alexandre" data-chapter="alexandre" aria-label="Alexandre Xandão Ribeiro">
+        <div class="body split">
+          <div class="portrait" data-in="zoom">
+            <div class="portrait-crop">
+              <img data-src="./assets/xandao-bracos-abertos.jpg" width="1024" height="768" alt="Alexandre Da Silva Ribeiro, Xandão, de braços abertos no barco">
             </div>
-
-            <div class="spread-copy">
-              <h2 class="spread-name s2-item">Alexandre<br><em>“Xandão”</em> Ribeiro</h2>
-              <hr class="spread-rule s2-item">
-              <p class="spread-desc s2-item">
-                Especialista III em Automação no SENAI CIMATEC, consultor sênior na TIVIT e professor na Área1. E um grande amigo.
-              </p>
-              <p class="spread-place s2-item">Salvador, Bahia</p>
-            </div>
+          </div>
+          <div class="col">
+            <h2 class="spread-name" data-in="left" data-delay="200">Alexandre<br><em>“Xandão”</em> Ribeiro</h2>
+            <hr class="spread-rule" data-in="fade" data-delay="350">
+            <p class="spread-desc" data-in="left" data-delay="450">Especialista III em Automação no SENAI CIMATEC, consultor sênior na TIVIT e professor na Área1. E um grande amigo.</p>
+            <p class="spread-place" data-in="fade" data-delay="700">Salvador, Bahia</p>
           </div>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 3 — 30 ANOS (BLEED NUMERAL POSTER)
-           ===================================== -->
-      <section class="scene scene-3" id="scene-2" data-idx="2" aria-label="Trinta anos de estrada">
+      <!-- 3. 30 ANOS -->
+      <section class="scene s-estrada" data-chapter="estrada" aria-label="Trinta anos de estrada">
         <span class="bleed-num" aria-hidden="true">30</span>
-
-        <div class="scene-body">
-          <div class="s3-layout">
-            <div class="count-wrap s3-item">
-              <span class="big-year" id="year-counter">1996</span>
-            </div>
-            <p class="anos-line s3-item">30 anos de estrada</p>
-            <hr class="s3-rule s3-item">
-            <p class="s3-text s3-item">
-              Da bancada na Xerox do Brasil às usinas termoelétricas e eólicas da Petrobras, passando por Indra, Spassu, TIVIT e SENAI CIMATEC.
+        <div class="body split">
+          <div class="col">
+            <span class="big-year" id="year-counter">2026</span>
+            <p class="anos-line" data-in="left" data-delay="200">30 anos de estrada</p>
+          </div>
+          <div class="col">
+            <p class="trajectory">
+              <span data-in="left" data-delay="300">Da bancada na Xerox do Brasil</span>
+              <span data-in="left" data-delay="1300">às usinas termoelétricas e eólicas da Petrobras,</span>
+              <span data-in="left" data-delay="2300">passando por Indra, Spassu, TIVIT e SENAI CIMATEC.</span>
             </p>
-            <ul class="spec-tags s3-item" aria-label="Especialidades">
+            <ul class="spec-tags" aria-label="Especialidades" data-in="up" data-delay="3100">
               <li>SCADA</li>
               <li>PIMS</li>
               <li>Modbus</li>
@@ -148,145 +119,124 @@
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 4 — TWO-TONE SWISS LEDGER
-           ===================================== -->
-      <section class="scene scene-4" id="scene-3" data-idx="3" aria-label="Professor de muitos de nós">
-        <div class="s4-split">
-          <div class="s4-top">
-            <h2 class="s4-title s4-item">Professor de<br><em>muitos de nós</em></h2>
-            <p class="s4-lead s4-item">Oito disciplinas na Área1 e no SENAI CIMATEC.</p>
+      <!-- 4. PROFESSOR -->
+      <section class="scene s-professor" data-chapter="professor" aria-label="Professor de muitos de nós">
+        <div class="body split">
+          <div class="col">
+            <h2 class="title" data-in="up">Professor de<br><em>muitos de nós</em></h2>
+            <p class="lead" data-in="up" data-delay="120">Oito disciplinas na Área1 e no SENAI CIMATEC.</p>
+            <p class="prof-closing" data-in="up" data-delay="1500">Muita gente aqui aprendeu automação com você.</p>
           </div>
-
-          <div class="s4-sheet">
-            <ul class="course-ledger" aria-label="Disciplinas ministradas">
-              <li class="c-item">Instrumentação Industrial</li>
-              <li class="c-item">Automação Industrial</li>
-              <li class="c-item">Redes Industriais</li>
-              <li class="c-item">Eletro-eletrônica</li>
-              <li class="c-item">Robótica</li>
-              <li class="c-item">Sistemas a Eventos Discretos</li>
-              <li class="c-item">Hidráulica</li>
-              <li class="c-item">Pneumática</li>
-            </ul>
-            <p class="s4-closing s4-item">Muita gente aqui aprendeu automação com você.</p>
-            <p class="s4-saudade s4-item">Na unidade da Orlando Gomes, no SENAI CIMATEC, a turma sente sua falta desde que você foi para o CIMATEC Park, em Camaçari.</p>
-          </div>
+          <ul class="disciplines" aria-label="Disciplinas ministradas">
+            <li class="d1" data-in="left" data-delay="250">Instrumentação Industrial</li>
+            <li class="d2" data-in="right" data-delay="360">Automação Industrial</li>
+            <li class="d3" data-in="left" data-delay="470">Redes Industriais</li>
+            <li class="d4" data-in="right" data-delay="580">Eletro-eletrônica</li>
+            <li class="d5" data-in="left" data-delay="690">Robótica</li>
+            <li class="d6" data-in="right" data-delay="800">Sistemas a Eventos Discretos</li>
+            <li class="d7" data-in="left" data-delay="910">Hidráulica</li>
+            <li class="d8" data-in="right" data-delay="1020">Pneumática</li>
+          </ul>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 5 — SCRAPBOOK POLAROIDS
-           ===================================== -->
-      <section class="scene scene-5" id="scene-4" data-idx="4" aria-label="A galera que caminha com você">
-        <div class="s5-stripes" aria-hidden="true"></div>
-
-        <div class="scene-body center-col">
-          <h2 class="s5-title s5-item">A galera que caminha<br><em>com você</em></h2>
-
-          <div class="polaroid-collage no-tap-nav" id="polaroid-collage">
-            <button type="button" class="polaroid p1" data-pol="0" aria-label="Ver foto Todo o Grupo LIP">
-              <img src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="Todo o Grupo LIP reunido no barco ao entardecer" style="object-position: 50% 58%">
-              <span>Todo o Grupo LIP</span>
-            </button>
-            <button type="button" class="polaroid p2" data-pol="1" aria-label="Ver foto Braços abertos">
-              <img src="./assets/xandao-bracos-abertos.jpg" width="1024" height="768" alt="Xandão de braços abertos no barco" style="object-position: 50% 35%">
-              <span>Braços abertos</span>
-            </button>
-            <button type="button" class="polaroid p3" data-pol="2" aria-label="Ver foto Pôr do sol na Bahia">
-              <img src="./assets/galera-por-do-sol.jpg" width="768" height="1024" alt="Selfie da turma com Xandão no pôr do sol na Bahia" style="object-position: 50% 62%">
-              <span>Pôr do sol na Bahia</span>
-            </button>
-            <button type="button" class="polaroid p4" data-pol="3" aria-label="Ver foto Todo mundo a bordo">
-              <img src="./assets/galera-barco-1.jpg" width="1024" height="768" alt="Turma sorrindo a bordo do barco com Xandão" style="object-position: 50% 42%">
-              <span>Todo mundo a bordo</span>
-            </button>
-          </div>
-
-          <p class="s5-closing s5-item">Quem caminha junto nunca esquece quem ensina com o coração.</p>
+      <!-- 5. SAUDADE -->
+      <section class="scene s-saudade" data-chapter="saudade" aria-label="Saudade">
+        <div class="body">
+          <p class="saudade-text">
+            <span data-in="fade">Na unidade da Orlando Gomes, no SENAI CIMATEC,</span>
+            <em data-in="fade" data-delay="900">a turma sente sua falta</em>
+            <span data-in="fade" data-delay="1900">desde que você foi para o CIMATEC Park, em Camaçari.</span>
+          </p>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 6 — FAMÍLIA: ISA, FLÁVIA E FERNANDA
-           ===================================== -->
-      <section class="scene scene-family" id="scene-5" data-idx="5" aria-label="Família: Isa, Flávia e Fernanda">
-        <div class="scene-body">
-          <div class="fam-wrap">
-            <h2 class="fam-title f-item">Isa, Flávia<br><em>e Fernanda</em></h2>
-            <p class="fam-lead f-item">Por trás do grande profissional existe um marido e um pai presente, dedicado e apaixonado por cada passo da família.</p>
-
-            <div class="fam-grid no-tap-nav">
-              <button type="button" class="fam-card" data-fam="0" aria-label="Ver foto Pai presente">
-                <img src="./assets/familia-juntas.jpg" width="155" height="206" alt="Xandão abraçando as duas filhas Flávia e Fernanda" style="object-position: 50% 30%">
-                <span>Pai presente</span>
-              </button>
-              <button type="button" class="fam-card" data-fam="1" aria-label="Ver foto Isa, Flávia e Fernanda">
-                <img src="./assets/familia-isa-filhas.jpg" width="154" height="206" alt="Esposa Isa sorrindo com Flávia e Fernanda" style="object-position: 50% 35%">
-                <span>Isa, Flávia e Fernanda</span>
-              </button>
-              <button type="button" class="fam-card" data-fam="2" aria-label="Ver foto Amor em família">
-                <img src="./assets/familia-bahia.jpg" width="155" height="204" alt="Xandão e filha com camisas do Bahia" style="object-position: 50% 25%">
-                <span>Amor em família</span>
-              </button>
-              <button type="button" class="fam-card" data-fam="3" aria-label="Ver foto Carinho de pai">
-                <img src="./assets/familia-piscina.jpg" width="154" height="205" alt="Xandão abraçando a filha à beira da piscina" style="object-position: 50% 28%">
-                <span>Carinho de pai</span>
-              </button>
+      <!-- 6. DEPOIMENTOS -->
+      <section class="scene s-depoimentos" data-chapter="depoimentos" aria-label="Depoimentos do Grupo LIP">
+        <div class="body split">
+          <h2 class="title" data-in="fade">Com carinho,<br><em>do Grupo LIP</em></h2>
+          <div class="steps">
+            <blockquote class="step quote" data-step="0">
+              <p data-in="fade" data-delay="150">“Alexandre foi meu mentor nos meus primeiros projetos. Aprendi muito com ele na parte técnica e sobre a vida também. Serei eternamente grata.”</p>
+              <cite data-in="left" data-delay="600">Lilian</cite>
+            </blockquote>
+            <blockquote class="step quote" data-step="1">
+              <p data-in="fade" data-delay="80">“Xandão, Mestre Modbus, o cara é foda. Nossa referência na automação. Sou sempre grato a você.”</p>
+              <cite data-in="left" data-delay="500">Matheuzinho</cite>
+            </blockquote>
+            <blockquote class="step quote" data-step="2">
+              <p data-in="fade" data-delay="80">“Xandão abriu portas para mim que ninguém tinha aberto antes. Sou eternamente grato por todo o conhecimento e por toda a paciência que você teve comigo.”</p>
+              <cite data-in="left" data-delay="500">Igor</cite>
+            </blockquote>
+            <div class="step quote quote-closing" data-step="3">
+              <p data-in="up" data-delay="80">Essas palavras falam por todo o Grupo LIP, incluindo cada amigo que não conseguiu escrever hoje, mas carrega o mesmo carinho e respeito por você.</p>
             </div>
-
-            <p class="fam-closing f-item">Sua maior conquista não está nos painéis. Está em casa.</p>
           </div>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 7 — DEPOIMENTOS DO GRUPO LIP
-           ===================================== -->
-      <section class="scene scene-testimonials" id="scene-6" data-idx="6" aria-label="Depoimentos do Grupo LIP">
-        <div class="scene-body">
-          <div class="t-wrap">
-            <h2 class="t-title t-item">Com carinho,<br><em>do Grupo LIP</em></h2>
-
-            <div class="quote-list">
-              <blockquote class="quote-card t-item">
-                <p>“Alexandre foi meu mentor nos meus primeiros projetos. Aprendi muito com ele na parte técnica e sobre a vida também. Serei eternamente grata.”</p>
-                <cite>Lilian</cite>
-              </blockquote>
-
-              <blockquote class="quote-card t-item">
-                <p>“Xandão, Mestre Modbus, o cara é foda. Nossa referência na automação. Sou sempre grato a você.”</p>
-                <cite>Matheuzinho</cite>
-              </blockquote>
-
-              <blockquote class="quote-card t-item">
-                <p>“Xandão abriu portas para mim que ninguém tinha aberto antes. Sou eternamente grato por todo o conhecimento e por toda a paciência que você teve comigo.”</p>
-                <cite>Igor</cite>
-              </blockquote>
+      <!-- 7. GALERA -->
+      <section class="scene s-galera" data-chapter="galera" aria-label="A galera que caminha com você">
+        <div class="stripes" aria-hidden="true"></div>
+        <div class="body split">
+          <h2 class="title" data-in="up">A galera que caminha<br><em>com você</em></h2>
+          <div class="steps">
+            <div class="step" data-step="0">
+              <figure class="print print-wide" data-in="toss">
+                <img data-src="./assets/galera-barco-1.jpg" width="1024" height="768" alt="Turma sorrindo a bordo do barco com Xandão">
+                <figcaption>Todo mundo a bordo</figcaption>
+              </figure>
             </div>
-
-            <p class="t-closing t-item">
-              Essas palavras falam por todo o Grupo LIP, incluindo cada amigo que não conseguiu gravar hoje, mas carrega o mesmo carinho e respeito por você.
-            </p>
+            <div class="step" data-step="1">
+              <figure class="print print-tall" data-in="toss">
+                <img data-src="./assets/galera-por-do-sol.jpg" width="768" height="1024" alt="Selfie da turma com Xandão no pôr do sol na Bahia">
+                <figcaption>Pôr do sol na Bahia</figcaption>
+              </figure>
+              <p class="galera-closing" data-in="up" data-delay="600">Quem caminha junto nunca esquece quem ensina com o coração.</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 8 — MEDALHÃO 3D (THREE.JS)
-           ===================================== -->
-      <section class="scene scene-6" id="scene-7" data-idx="7" aria-label="Medalhão 3D do Grupo LIP">
-        <svg class="gallery-guides" viewBox="0 0 400 760" fill="none" aria-hidden="true">
-          <line x1="200" y1="88" x2="200" y2="660" stroke="#E8B53E" stroke-opacity="0.1" stroke-width="1"/>
-          <line x1="24" y1="365" x2="376" y2="365" stroke="#E8B53E" stroke-opacity="0.1" stroke-width="1"/>
-          <circle cx="200" cy="365" r="148" stroke="#E8B53E" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="4 8"/>
-        </svg>
+      <!-- 8. FAMÍLIA -->
+      <section class="scene s-familia" data-chapter="familia" aria-label="Família: Isa, Flávia e Fernanda">
+        <div class="body split">
+          <h2 class="title" data-in="fade">Isa, Flávia<br><em>e Fernanda</em></h2>
+          <div class="fam-grid">
+            <figure class="fam-card" data-in="fade" data-delay="200">
+              <img data-src="./assets/familia-juntas.jpg" width="155" height="206" alt="Xandão abraçando as duas filhas Flávia e Fernanda">
+              <figcaption>Pai presente</figcaption>
+            </figure>
+            <figure class="fam-card" data-in="fade" data-delay="500">
+              <img data-src="./assets/familia-isa-filhas.jpg" width="154" height="206" alt="Esposa Isa sorrindo com Flávia e Fernanda">
+              <figcaption>Isa, Flávia e Fernanda</figcaption>
+            </figure>
+            <figure class="fam-card" data-in="fade" data-delay="800">
+              <img data-src="./assets/familia-bahia.jpg" width="155" height="204" alt="Xandão e filha com camisas do Bahia">
+              <figcaption>Amor em família</figcaption>
+            </figure>
+            <figure class="fam-card" data-in="fade" data-delay="1100">
+              <img data-src="./assets/familia-piscina.jpg" width="154" height="205" alt="Xandão abraçando a filha à beira da piscina">
+              <figcaption>Carinho de pai</figcaption>
+            </figure>
+          </div>
+          <div class="steps">
+            <div class="step" data-step="0">
+              <p class="lead" data-in="fade" data-delay="300">Por trás do grande profissional existe um marido e um pai presente, dedicado e apaixonado por cada passo da família.</p>
+            </div>
+            <div class="step" data-step="1">
+              <p class="fam-closing" data-in="stamp" data-delay="150">Sua maior conquista não está nos painéis. <em>Está em casa.</em></p>
+            </div>
+          </div>
+        </div>
+      </section>
 
-        <div class="scene-body center-col scene-trophy">
-          <h2 class="s6-title s6-item">Do Grupo LIP<br><em>para você</em></h2>
-
-          <div class="trophy-wrap no-tap-nav" id="trophy-wrap">
-            <canvas id="trophy-canvas" aria-label="Medalhão 3D dourado girável de Alexandre Ribeiro, Mestre Modbus"></canvas>
+      <!-- 9. MEDALHÃO -->
+      <section class="scene s-medalha" data-chapter="medalha" aria-label="Medalhão do Grupo LIP">
+        <div class="body split">
+          <h2 class="title" data-in="fade" data-delay="900">Do Grupo LIP<br><em>para você</em></h2>
+          <div class="trophy-wrap" id="trophy-wrap">
+            <canvas id="trophy-canvas" role="img" aria-label="Medalhão 3D dourado girável de Alexandre Ribeiro, Mestre Modbus"></canvas>
             <div class="trophy-fallback" id="trophy-fallback" hidden>
               <div class="fallback-coin">
                 <span>HONRA AO MÉRITO</span>
@@ -295,89 +245,75 @@
               </div>
             </div>
           </div>
-
-          <p class="trophy-hint">Arraste para girar</p>
-
-          <button type="button" class="btn-advance no-tap-nav" id="btn-to-finale">Ver o recado do grupo</button>
+          <div class="col medal-actions">
+            <p class="trophy-hint" id="trophy-hint" data-in="fade" data-delay="1800">Arraste para girar</p>
+            <button type="button" class="btn btn-outline" id="btn-to-finale" data-in="up" data-delay="1800">Ver o recado do grupo</button>
+          </div>
         </div>
       </section>
 
-      <!-- =====================================
-           SCENE 9 — LETTERPRESS PLATE & CARTÃO PNG
-           ===================================== -->
-      <section class="scene scene-7" id="scene-8" data-idx="8" aria-label="Recado final do Grupo LIP">
-        <div class="scene-body center-col scene-finale">
+      <!-- 10. RECADO -->
+      <section class="scene s-recado" data-chapter="recado" aria-label="Recado final do Grupo LIP">
+        <div class="body split">
           <article class="share-card" id="share-card">
             <div class="share-card-inner">
               <div class="sc-top">
                 <span class="sc-seal">HONRA AO MÉRITO</span>
                 <span class="sc-loc">SALVADOR · BA</span>
               </div>
-
               <div class="sc-photo-wrap">
-                <img class="sc-photo" src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="Xandão e todo o Grupo LIP reunidos no barco">
+                <img class="sc-photo" data-src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="Xandão e todo o Grupo LIP reunidos no barco">
               </div>
-
-              <h2 class="sc-title">Valeu, <em>Mestre Modbus!</em></h2>
-
-              <p class="sc-msg">
-                Obrigado por ensinar com calma o que poucos dominam e por somar em cada risada da turma. Ter você por perto faz diferença na engenharia e na vida.
-              </p>
-
-              <div class="sc-sign">
-                <strong>Assinado por todo o Grupo LIP</strong>
-                <small>Respeito e admiração sempre</small>
+              <div class="sc-copy">
+                <h2 class="sc-title">Valeu, <em>Mestre Modbus!</em></h2>
+                <p class="sc-msg">Obrigado por ensinar com calma o que poucos dominam e por somar em cada risada da turma. Ter você por perto faz diferença na engenharia e na vida.</p>
+                <div class="sc-sign">
+                  <strong>Assinado por todo o Grupo LIP</strong>
+                  <small>Respeito e admiração sempre</small>
+                </div>
               </div>
             </div>
           </article>
 
-          <div class="finale-actions no-tap-nav">
-            <button type="button" class="btn-gold-solid" id="btn-download">
-              <span id="download-label">Baixar cartão</span>
-            </button>
-
+          <div class="finale-actions" id="finale-actions">
+            <button type="button" class="btn btn-gold" id="btn-to-music">Essa é pra você ▶</button>
             <div class="finale-row">
-              <button type="button" class="btn-glass" id="btn-applause">
-                <span>Aplaudir</span>
-                <span class="app-num" id="app-num">0</span>
-              </button>
+              <button type="button" class="btn-glass" id="btn-download"><span id="download-label">Baixar cartão</span></button>
               <button type="button" class="btn-glass" id="btn-share">Compartilhar</button>
-              <button type="button" class="btn-glass" id="btn-replay" aria-label="Rever homenagem">Rever</button>
             </div>
-
-            <div class="social-mini">
-              <a href="https://www.linkedin.com/in/alexandre-ribeiro-1aa06037" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a href="https://www.instagram.com/alexandremecatronica/" target="_blank" rel="noopener noreferrer">@alexandremecatronica</a>
+            <div class="finale-links">
+              <button type="button" class="link" id="btn-applause">Aplaudir</button>
+              <button type="button" class="link" id="btn-replay" aria-label="Rever homenagem">Rever</button>
+              <a class="link" href="https://www.linkedin.com/in/alexandre-ribeiro-1aa06037" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a class="link" href="https://www.instagram.com/alexandremecatronica/" target="_blank" rel="noopener noreferrer">@alexandremecatronica</a>
             </div>
             <p class="finale-status" id="finale-status" aria-live="polite"></p>
           </div>
         </div>
       </section>
 
-      <!-- Shared Photo Lightbox Modal (Scenes 5 & 6) -->
-      <div class="pol-modal no-tap-nav" id="pol-modal" hidden>
-        <div class="pol-modal-card">
-          <button type="button" class="pol-close" id="pol-close" aria-label="Fechar foto">
-            <i data-lucide="x"></i>
-          </button>
-          <img id="pol-modal-img" src="./assets/galera-grupo-lip.jpg" width="1024" height="768" alt="">
-          <div class="pol-modal-cap">
-            <strong id="pol-modal-title">Todo o Grupo LIP</strong>
+      <!-- 11. ESSA É PRA VOCÊ -->
+      <section class="scene s-musica" data-chapter="musica" aria-label="Essa é pra você">
+        <canvas class="confetti-behind" id="video-confetti" aria-hidden="true"></canvas>
+        <div class="body split">
+          <h2 class="title" data-in="up">Xandão, <em>essa é pra você.</em> Aperta o play.</h2>
+          <div class="col">
+            <div class="player" id="player"></div>
+            <p class="video-error" id="video-error" role="status"></p>
+            <a class="link yt-link" id="yt-link" href="https://www.youtube.com/watch?v=FVDyp4M900U" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>
+            <p class="video-note">“A Amizade”, Fundo de Quintal · canal oficial</p>
+            <p class="credit">Música: Samba1, de Mecka Vieira (Pixabay)</p>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
-    <button type="button" class="side-nav side-nav--next no-tap-nav" id="desk-next" aria-label="Próxima cena" hidden>
-      <i data-lucide="chevron-right"></i>
+    <button type="button" class="side-nav" id="desk-next" aria-label="Avançar" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
     </button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script type="module" src="./js/trophy3d.js"></script>
+  <script src="./js/audio.js" defer></script>
   <script src="./js/app.js" defer></script>
 </body>
 </html>
